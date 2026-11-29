@@ -136,6 +136,7 @@ if show_trend1:
         df["temperature_trend"],
         color = (0,0,0),
         linewidth=1.6,
+        alpha=0.7,
         label="Trend"
     )
 
@@ -161,6 +162,7 @@ ax2.plot(
     df["precip"],
     color="tab:blue",
     linewidth=1.3,
+    alpha=0.7,
     label="Yearly Average"
 )
 
@@ -171,6 +173,7 @@ if show_trend2:
         df["precip_trend"],
         color = (0,0,0),
         linewidth=1.6,
+        alpha=0.7,
         label="Trend"
     )
 
@@ -196,6 +199,7 @@ ax3.plot(
     df["solar"],
     color="tab:orange",
     linewidth=1.3,
+    alpha=0.7,
     label="Yearly Average"
 )
 
@@ -206,6 +210,7 @@ if show_trend3:
         df["solar_trend"],
         color = (0,0,0),
         linewidth=1.6,
+        alpha=0.7,
         label="Trend"
     )
 
