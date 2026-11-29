@@ -16,14 +16,14 @@ if not csv_files:
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
 #Page title and info
-st.set_page_config(page_title="Edmonton Historical Weather Data", layout="wide")
-st.title("Monthly Temperature Fluxuation")
+st.set_page_config(page_title="Alberta Climate Visualized", layout="wide")
+st.title("Historical Climate Data by City")
 
-city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city form the list")
+#Select a city from availabe climate files
+city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city from the list")
 
 #Stop script until city is selected, needed from index=None
 if city is None:
-    st.info("Select a city to begin")
     st.stop()
 
 #Get data from csv
