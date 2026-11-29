@@ -19,7 +19,12 @@ end_year = 2026     #Hardcoded for now, should adapt to current year later
 st.set_page_config(page_title="Edmonton Historical Weather Data", layout="wide")
 st.title("Monthly Temperature Fluxuation")
 
-city = st.selectbox("Choose a City", list(csv_files.keys()))
+city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city form the list")
+
+#Stop script until city is selected, needed from index=None
+if city is None:
+    st.info("Select a city to begin")
+    st.stop()
 
 #Get data from csv
 @st.cache_data
