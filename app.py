@@ -8,8 +8,20 @@ import streamlit as st
 #Page config, layout, sidebar
 st.set_page_config(
     page_title="Alberta Climate Visualized", 
-    layout="centered",
-    initial_sidebar_state="collapsed"
+    layout="centered",                          #Mobile friendly
+    initial_sidebar_state="collapsed"           #More room on page
+)
+
+st.markdown(
+    """
+    <style>
+    .block-container {padding:1rem 0.75rem 3rem 0.75rem;}
+    h1 {font-size: 1.5rem !important: line-height: 1.2:}
+    .stButton button, .stFormSubmitButton button {width: 100%, min-height: 3rem;}
+    div[data-baseweb="select"] {min-height: 3rem;}
+    </style>
+    """,
+    unsafe_allow_html=True
 )
 
 csv_path = Path(__file__).parent / "climate_data"
@@ -26,7 +38,12 @@ end_year = 2026     #Hardcoded for now, should adapt to current year later
 st.title("Historical Climate Data by City")
 
 #Select a city from availabe climate files
-city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city from the list")
+city = st.selectbox(
+    "City", 
+    list(csv_files.keys()), 
+    index=None, 
+    placeholder="Select a city from the list"
+)
 
 #Stop script until city is selected, needed from index=None
 if city is None:
