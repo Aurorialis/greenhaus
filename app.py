@@ -17,8 +17,8 @@ st.markdown(
     """
     <style>
     .block-container {padding:1rem 0.75rem 3rem 0.75rem;}
-    h1 {font-size: 1.5rem !important: line-height: 1.2:}
-    .stButton button, .stFormSubmitButton button {width: 100%, min-height: 3rem;}
+    h1 {font-size: 1.5rem !important; line-height: 1.2;}
+    .stButton button, .stFormSubmitButton button {width: 100%; min-height: 3rem;}
     div[data-baseweb="select"] {min-height: 3rem;}
     </style>
     """,
