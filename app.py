@@ -5,12 +5,26 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-csv_path = Path(__file__).parent / "climate_data" / "Edmonton.csv"
+csv_path = Path(__file__).parent / "climate_data"
+csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
+
+#Error check to make sure files exist
+if not csv_files:
+    st.error(f"No data files found in {csv_path}")
+    st.stop()
+
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
 #Page title and info
 st.set_page_config(page_title="Edmonton Historical Weather Data", layout="wide")
 st.title("Monthly Temperature Fluxuation")
+
+city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city form the list")
+
+#Stop script until city is selected, needed from index=None
+if city is None:
+    st.info("Select a city to begin")
+    st.stop()
 
 #Get data from csv
 @st.cache_data
@@ -18,10 +32,10 @@ def load_data(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, encoding="latin-1")                          #Encoding swap for degree symbol
     df = df.iloc[:, 1:5]                                                #Township uneeded for now
     df.columns = ["date", "temperature", "precip", "solar"]             #Column names
-    df["date"] = pd.to_datetime(df["date"], format="%Y")                #Match date format to csv dates
+    df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y")    #Match date format to csv dates
     for col in ["temperature", "precip", "solar"]:                      #Generate trendline before filtering to reduce start cutoff
         df[f"{col}_trend"] = df[col].rolling(10,center=True).mean()
-    return df.sort_values("date").reset_index(drop=True)        #Return sorted by date, oldest to newest (does this need to happen? All csvs from gov are sorted)
+    return df.reset_index(drop=True)                                    #Return dataframe
 
 #Confirm csv file exists in path
 if not csv_path.exists():
@@ -29,21 +43,18 @@ if not csv_path.exists():
     st.stop()                                   #Stopping point
 
 #Load csv file
-data = load_data(csv_path)
+data = load_data(csv_files[city])
 first_year = int(data["date"].dt.year.min())
 last_year = int(data["date"].dt.year.max())
 
 
 #Year Selection Box
 with st.form("year_form"):
-    year_select = st.number_input(
-        f"Start Year ({first_year} - {last_year})",
-        min_value=first_year,
-        max_value=last_year,
-        value=None,
-        step=1,
-        format="%d",
-        placeholder="Enter A Year"
+    year_select = st.selectbox(
+        "Start Year",
+        options=list(range(first_year, last_year+1)),
+        index=None,
+        placeholder="Select a year"
     )
     confirmed = st.form_submit_button("Confirm")
 
@@ -51,7 +62,7 @@ with st.form("year_form"):
 if confirmed:
     if year_select is None:
         st.session_state.pop("start_year", None)
-        st.error("Please Enter a Year Before Pressing Confirm")
+        st.error("Please Select a Year Before Pressing Confirm")
     else:
         st.session_state["start_year"] = int(year_select)
 
@@ -61,15 +72,14 @@ start_year = st.session_state.get("start_year")
 #If a valid year was not entered
 if start_year is None:
     st.info("Enter a year to start from, then click confirm")
-    st.stop
+    st.stop()
 
 #Create dataframe with filtered year data
 df = data[data["date"].dt.year.between(start_year, last_year)].reset_index(drop=True)
 if df.empty:
-    st.info(f"Data from {start_year} to {last_year} unavailable")
+    st.info(f"Data from {start_year} to {end_year} unavailable")
     st.stop()
-
-st.caption(f"Showing {df["date"].dt.year.min()} - {df["date"].dt.year.max()}")
+st.success("Data found!")
 
 #Trendline checkbox
 show_trend1 = st.checkbox("Temperature Trend", True)
