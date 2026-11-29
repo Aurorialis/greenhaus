@@ -18,7 +18,7 @@ def load_data(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, encoding="latin-1")                          #Encoding swap for degree symbol
     df = df.iloc[:, 1:5]                                                #Township uneeded for now
     df.columns = ["date", "temperature", "precip", "solar"]             #Column names
-    df["date"] = pd.to_datetime(df["date"], format="%Y")                #Match date format to csv dates
+    df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y")    #Match date format to csv dates
     for col in ["temperature", "precip", "solar"]:                      #Generate trendline before filtering to reduce start cutoff
         df[f"{col}_trend"] = df[col].rolling(10,center=True).mean()
     return df.sort_values("date").reset_index(drop=True)        #Return sorted by date, oldest to newest (does this need to happen? All csvs from gov are sorted)
