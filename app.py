@@ -12,6 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"           #More room on page
 )
 
+#
 st.markdown(
     """
     <style>
@@ -23,6 +24,15 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+plt.rcParams.update({
+    "font.size": 9,
+    "axes.titlesize": 10,
+    "axes.labelsize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
+})
 
 csv_path = Path(__file__).parent / "climate_data"
 csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
