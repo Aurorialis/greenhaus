@@ -5,12 +5,21 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-csv_path = Path(__file__).parent / "climate_data" / "Edmonton.csv"
+csv_path = Path(__file__).parent / "climate_data"
+csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
+
+#Error check to make sure files exist
+if not csv_files:
+    st.error(f"No data files found in {csv_path}")
+    st.stop()
+
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
 #Page title and info
 st.set_page_config(page_title="Edmonton Historical Weather Data", layout="wide")
 st.title("Monthly Temperature Fluxuation")
+
+city = st.selectbox("Choose a City", list(csv_files.keys()))
 
 #Get data from csv
 @st.cache_data
@@ -21,7 +30,7 @@ def load_data(path: Path) -> pd.DataFrame:
     df["date"] = pd.to_datetime(df["date"].astype(str), format="%Y")    #Match date format to csv dates
     for col in ["temperature", "precip", "solar"]:                      #Generate trendline before filtering to reduce start cutoff
         df[f"{col}_trend"] = df[col].rolling(10,center=True).mean()
-    return df.sort_values("date").reset_index(drop=True)        #Return sorted by date, oldest to newest (does this need to happen? All csvs from gov are sorted)
+    return df.reset_index(drop=True)                                    #Return dataframe
 
 #Confirm csv file exists in path
 if not csv_path.exists():
@@ -29,7 +38,7 @@ if not csv_path.exists():
     st.stop()                                   #Stopping point
 
 #Load csv file
-data = load_data(csv_path)
+data = load_data(csv_files[city])
 first_year = int(data["date"].dt.year.min())
 last_year = int(data["date"].dt.year.max())
 
