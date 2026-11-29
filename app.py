@@ -5,6 +5,13 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
+#Page config, layout, sidebar
+st.set_page_config(
+    page_title="Alberta Climate Visualized", 
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
+
 csv_path = Path(__file__).parent / "climate_data"
 csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
 
@@ -16,7 +23,6 @@ if not csv_files:
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
 #Page title and info
-st.set_page_config(page_title="Alberta Climate Visualized", layout="wide")
 st.title("Historical Climate Data by City")
 
 #Select a city from availabe climate files
