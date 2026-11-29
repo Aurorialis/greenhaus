@@ -24,7 +24,6 @@ city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Sel
 
 #Stop script until city is selected, needed from index=None
 if city is None:
-    st.info("Select a city to begin")
     st.stop()
 
 #Get data from csv
