@@ -5,6 +5,35 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
+#Page config, layout, sidebar
+st.set_page_config(
+    page_title="Alberta Climate Visualized", 
+    layout="centered",                          #Mobile friendly
+    initial_sidebar_state="collapsed"           #More room on page
+)
+
+#
+st.markdown(
+    """
+    <style>
+    .block-container {padding:1rem 0.75rem 3rem 0.75rem;}
+    h1 {font-size: 1.5rem !important; line-height: 1.2;}
+    .stButton button, .stFormSubmitButton button {width: 100%; min-height: 3rem;}
+    div[data-baseweb="select"] {min-height: 3rem;}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+plt.rcParams.update({
+    "font.size": 9,
+    "axes.titlesize": 10,
+    "axes.labelsize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
+})
+
 csv_path = Path(__file__).parent / "climate_data"
 csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
 
@@ -16,11 +45,15 @@ if not csv_files:
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
 #Page title and info
-st.set_page_config(page_title="Alberta Climate Visualized", layout="wide")
 st.title("Historical Climate Data by City")
 
 #Select a city from availabe climate files
-city = st.selectbox("City", list(csv_files.keys()), index=None, placeholder="Select a city from the list")
+city = st.selectbox(
+    "City", 
+    list(csv_files.keys()), 
+    index=None, 
+    placeholder="Select a city from the list"
+)
 
 #Stop script until city is selected, needed from index=None
 if city is None:
