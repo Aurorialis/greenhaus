@@ -12,7 +12,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"           #More room on page
 )
 
-#
+#CSS for mobile layout setup
 st.markdown(
     """
     <style>
@@ -25,6 +25,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+#Font sizes in chart
 plt.rcParams.update({
     "font.size": 9,
     "axes.titlesize": 10,
@@ -34,6 +35,7 @@ plt.rcParams.update({
     "legend.fontsize": 8,
 })
 
+#Climate data file path, and file list for selection
 csv_path = Path(__file__).parent / "climate_data"
 csv_files = {file.stem: file for file in sorted(csv_path.glob("*.csv"))}
 
@@ -117,24 +119,25 @@ st.success("Data found!")
 #Trendline checkbox
 show_trend1 = st.checkbox("Temperature Trend", True)
 
-#Chart creation
+#Temperature chart creation
 fig1, ax1 = plt.subplots(figsize=(8,5))
 ax1.plot(
     df["date"],
     df["temperature"],
     color="tab:red",
-    linewidth=0.8,
+    linewidth=1.3,
     label="Yearly Average"
 )
 
-#Decade Trend Line, Temperature
+#Temperature Trend Line (by decade)
 if show_trend1:
     ax1.plot(
         df["date"],
         df["temperature_trend"],
         color = (0,0,0),
-        linewidth=1,
-        label="10 Year Trend"
+        linewidth=1.6,
+        alpha=0.7,
+        label="Trend"
     )
 
 #Temperature chart formatting
@@ -152,24 +155,26 @@ plt.close(fig1)
 #Precip trend line
 show_trend2 = st.checkbox("Precipitation Trend", True)
 
-#Precipitation chart
+#Precipitation chart creation
 fig2, ax2 = plt.subplots(figsize=(8,5))
 ax2.plot(
     df["date"],
     df["precip"],
     color="tab:blue",
-    linewidth=0.8,
+    linewidth=1.3,
+    alpha=0.7,
     label="Yearly Average"
 )
 
-#Decade Trend Line, Precip
+#Precip Trend Line (by decade)
 if show_trend2:
     ax2.plot(
         df["date"],
         df["precip_trend"],
         color = (0,0,0),
-        linewidth=1,
-        label="10 Year Trend"
+        linewidth=1.6,
+        alpha=0.7,
+        label="Trend"
     )
 
 #Precip chart formatting
@@ -187,30 +192,32 @@ plt.close(fig2)
 #Solar radiation trend line
 show_trend3 = st.checkbox("Incoming Solar Radiation Trend", True)
 
-#Solar radiation chart
+#Solar radiation chart creation
 fig3, ax3 = plt.subplots(figsize=(8,6))
 ax3.plot(
     df["date"],
     df["solar"],
     color="tab:orange",
-    linewidth=0.8,
+    linewidth=1.3,
+    alpha=0.7,
     label="Yearly Average"
 )
 
-#Decade Trend Line, Solar Radiation
+#Solar radiation trend line (by decade)
 if show_trend3:
     ax3.plot(
         df["date"],
         df["solar_trend"],
         color = (0,0,0),
-        linewidth=1,
-        label="10 Year Trend"
+        linewidth=1.6,
+        alpha=0.7,
+        label="Trend"
     )
 
 #Solar radiation chart formatting
 y_min_solar = df["solar"].min()
 y_max_solar = df["solar"].max()
-buffer = (y_max_solar - y_min_solar) * 0.05
+buffer = (y_max_solar - y_min_solar) * 0.1
 ax3.set_xlim(df["date"].min(), df["date"].max())
 ax3.set_ylim(y_min_solar - buffer, y_max_solar + buffer)
 ax3.set_xlabel("Year")
