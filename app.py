@@ -141,7 +141,7 @@ def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
     #Labels, Title, Legend
     ax.set_xlabel("Year")
     ax.set_ylabel(ylabel)
-    ax.set_title(title)
+    ax.set_title(f"{title}\n{year_span}")
     ax.legend(loc=legend_loc, bbox_to_anchor=(0.5,-0.22), ncol=2, frameon=False)
     fig.tight_layout(pad=1.5)
 
