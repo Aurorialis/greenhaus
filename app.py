@@ -116,115 +116,50 @@ if df.empty:
     st.stop()
 st.success("Data found!")
 
-#Trendline checkbox
-show_trend1 = st.checkbox("Temperature Trend", True)
+#Dynamic year span
+year_span = f"{df["date"].min():%Y} - {df["date"].max():%Y}"
 
-#Temperature chart creation
-fig1, ax1 = plt.subplots(figsize=(8,5))
-ax1.plot(
-    df["date"],
-    df["temperature"],
-    color="tab:red",
-    linewidth=1.3,
-    label="Yearly Average"
-)
+#Modular chart creation
+def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
+    fig, ax = plt.subplots(figsize=(5,3.6))
+    ax.plot(df["date"], df[column], color=color, linewidth=0.8, label="Yearly Average")
 
-#Temperature Trend Line (by decade)
-if show_trend1:
-    ax1.plot(
-        df["date"],
-        df["temperature_trend"],
-        color = (0,0,0),
-        linewidth=1.6,
-        alpha=0.7,
-        label="Trend"
-    )
+    #trend line
+    if show_trend[column]:
+        ax.plot(df["date"], df[f"{column}_trend"], color="black", linewidth=1, label="Trend")
 
-#Temperature chart formatting
-ax1.axhline(0, color="gray", linewidth=0.8, linestyle="--")
-ax1.set_xlim(df["date"].min(), df["date"].max())
-ax1.set_xlabel("Year")
-ax1.set_ylabel("Temperature (°C)")
-ax1.set_title(f"Average Yearly Temperature: {df["date"].min():%Y} - {df["date"].max():%Y}")  #Wildcard for variable dates
-ax1.legend(loc="upper left")
-fig1.tight_layout(pad=3)
+    #0 line
+    if zero_line:
+        ax.axhline(0, color="gray", linewidth=0.8, linestyle="--")
 
-st.pyplot(fig1)
-plt.close(fig1)
+    #X and Y bounds
+    ax.set_xlim(df["date"].min(), df["date"].max())
+    y_min, y_max = df[column].min(), df[column].max()
+    buffer = (y_max - y_min) * 0.10     #10% buffer
+    ax.set_ylim(y_min - buffer, y_max + buffer)
 
-#Precip trend line
-show_trend2 = st.checkbox("Precipitation Trend", True)
+    #Labels, Title, Legend
+    ax.set_xlabel("Year")
+    ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.legend(loc=legend_loc, bbox_to_anchor=(0.5,-0.22), ncol=2, frameon=False)
+    fig.tight_layout(pad=1.5)
 
-#Precipitation chart creation
-fig2, ax2 = plt.subplots(figsize=(8,5))
-ax2.plot(
-    df["date"],
-    df["precip"],
-    color="tab:blue",
-    linewidth=1.3,
-    alpha=0.7,
-    label="Yearly Average"
-)
+    #Make the final chart
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+    
+#Trendline checkboxes
+show_trend = {}
 
-#Precip Trend Line (by decade)
-if show_trend2:
-    ax2.plot(
-        df["date"],
-        df["precip_trend"],
-        color = (0,0,0),
-        linewidth=1.6,
-        alpha=0.7,
-        label="Trend"
-    )
+#Temperature chart
+show_trend["temperature"] = st.checkbox("Temperature Trend", True)
+create_chart("temperature", "tab:red", "Temperature (°C)", "Average Yearly Temperature", "upper right", zero_line=True)
 
-#Precip chart formatting
-ax2.axhline(0, color="gray", linewidth=0.8, linestyle="--")
-ax2.set_xlim(df["date"].min(), df["date"].max())
-ax2.set_xlabel("Year")
-ax2.set_ylabel("Precipitation (mm)")
-ax2.set_title(f"Average Annual Precipitation: {df["date"].min():%Y} - {df["date"].max():%Y}")  #Wildcard for variable dates
-ax2.legend(loc="upper right")
-fig2.tight_layout(pad=3)
+#Precipitation chart
+show_trend["precip"] = st.checkbox("Precipitation Trend", True)
+create_chart("precip", "tab:blue", "Precipitation (mm)", "Average Yearly Precipitation", "upper right", zero_line=True)
 
-st.pyplot(fig2)
-plt.close(fig2)
-
-#Solar radiation trend line
-show_trend3 = st.checkbox("Incoming Solar Radiation Trend", True)
-
-#Solar radiation chart creation
-fig3, ax3 = plt.subplots(figsize=(8,6))
-ax3.plot(
-    df["date"],
-    df["solar"],
-    color="tab:orange",
-    linewidth=1.3,
-    alpha=0.7,
-    label="Yearly Average"
-)
-
-#Solar radiation trend line (by decade)
-if show_trend3:
-    ax3.plot(
-        df["date"],
-        df["solar_trend"],
-        color = (0,0,0),
-        linewidth=1.6,
-        alpha=0.7,
-        label="Trend"
-    )
-
-#Solar radiation chart formatting
-y_min_solar = df["solar"].min()
-y_max_solar = df["solar"].max()
-buffer = (y_max_solar - y_min_solar) * 0.1
-ax3.set_xlim(df["date"].min(), df["date"].max())
-ax3.set_ylim(y_min_solar - buffer, y_max_solar + buffer)
-ax3.set_xlabel("Year")
-ax3.set_ylabel("Solar Radiation (MJ/m2)")
-ax3.set_title(f"Average Annual Incoming Solar Radiation: {df["date"].min():%Y} - {df["date"].max():%Y}")  #Wildcard for variable dates
-ax3.legend(loc="upper right")
-fig3.tight_layout(pad=3)
-
-st.pyplot(fig3)
-plt.close(fig3)
+#Solar Radiation chart
+show_trend["solar"] = st.checkbox("Solar Radiation Trend", True)
+create_chart("solar", "tab:orange", "Solar Radiation (MJ/m²)", "Average Incoming Solar Radiation", "upper right")
