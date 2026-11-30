@@ -12,14 +12,21 @@ st.set_page_config(
     initial_sidebar_state="collapsed"           #More room on page
 )
 
+logo_path = Path(__file__).parent / "logo.png"
+if logo_path.exists():
+    st.logo(str(logo_path), size="large")
+
 #CSS for mobile layout setup
 st.markdown(
     """
     <style>
-    .block-container {padding:1rem 0.75rem 3rem 0.75rem;}
+    .block-container {padding:3.5rem 0.75rem 3rem 0.75rem;}
     h1 {font-size: 1.5rem !important; line-height: 1.2;}
     .stButton button, .stFormSubmitButton button {width: 100%; min-height: 3rem;}
     div[data-baseweb="select"] {min-height: 3rem;}
+    h1 {letter-spacing: -0.02em; font-weight: 700;}
+    .title-banner {background: #7BC47F; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1rem;}
+    .title-banner h1 {margin: 0 !important; padding: 0 !important; color: #10261A;}
     </style>
     """,
     unsafe_allow_html=True
@@ -33,6 +40,18 @@ plt.rcParams.update({
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
     "legend.fontsize": 8,
+    #Matched to theme colors
+    "axes.edgecolor": "#CBD5E1",
+    "axes.labelcolor": "#475569",
+    "text.color": "#0F172A",
+    "xtick.color": "#64748B",
+    "ytick.color": "#64748B",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "axes.axisbelow": True,
+    "grid.color": "#E2E8F0",
+    "grid.linewidth": 0.6,
 })
 
 #Climate data file path, and file list for selection
@@ -46,8 +65,11 @@ if not csv_files:
 
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
-#Page title and info
-st.title("Historical Climate Data by City")
+#Title because css styling is impossible without hecking the base level code apparently
+st.markdown(
+    '<div class="title-banner"><h1>Historical Climate Data by City</h1></div>',
+    unsafe_allow_html=True
+)
 
 #Select a city from availabe climate files
 city = st.selectbox(
@@ -91,7 +113,7 @@ with st.form("year_form"):
         index=None,
         placeholder="Select a year"
     )
-    confirmed = st.form_submit_button("Confirm")
+    confirmed = st.form_submit_button("Confirm", type="primary")
 
 #Checking input
 if confirmed:
@@ -120,13 +142,15 @@ st.success("Data found!")
 year_span = f"{df["date"].min():%Y} - {df["date"].max():%Y}"
 
 #Modular chart creation
-def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
+def create_chart(column, color, ylabel, title, zero_line=False):
     fig, ax = plt.subplots(figsize=(5,3.6))
     ax.plot(df["date"], df[column], color=color, linewidth=0.8, label="Yearly Average")
+    fig.patch.set_alpha(0.0)    #Transparent background for charts
+    ax.set_facecolor("none")
 
     #trend line
     if show_trend[column]:
-        ax.plot(df["date"], df[f"{column}_trend"], color="black", linewidth=1, label="Trend")
+        ax.plot(df["date"], df[f"{column}_trend"], color="black", linewidth=1, label="Trend")   #arf
 
     #0 line
     if zero_line:
@@ -142,7 +166,7 @@ def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
     ax.set_xlabel("Year")
     ax.set_ylabel(ylabel)
     ax.set_title(f"{title}\n{year_span}")
-    ax.legend(loc=legend_loc, bbox_to_anchor=(0.5,-0.22), ncol=2, frameon=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5,-0.18), ncol=2, frameon=False)
     fig.tight_layout(pad=1.5)
 
     #Make the final chart
@@ -154,12 +178,12 @@ show_trend = {}
 
 #Temperature chart
 show_trend["temperature"] = st.checkbox("Temperature Trend", True)
-create_chart("temperature", "tab:red", "Temperature (°C)", "Average Yearly Temperature", "upper right", zero_line=True)
+create_chart("temperature", "tab:red", "Temperature (°C)", "Average Yearly Temperature", zero_line=True)
 
 #Precipitation chart
 show_trend["precip"] = st.checkbox("Precipitation Trend", True)
-create_chart("precip", "tab:blue", "Precipitation (mm)", "Average Yearly Precipitation", "upper right", zero_line=True)
+create_chart("precip", "tab:blue", "Precipitation (mm)", "Average Yearly Precipitation", zero_line=True)
 
 #Solar Radiation chart
 show_trend["solar"] = st.checkbox("Solar Radiation Trend", True)
-create_chart("solar", "tab:orange", "Solar Radiation (MJ/m²)", "Average Incoming Solar Radiation", "upper right")
+create_chart("solar", "tab:orange", "Solar Radiation (MJ/m²)", "Average Incoming Solar Radiation")
