@@ -146,7 +146,7 @@ def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
     fig.tight_layout(pad=1.5)
 
     #Make the final chart
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
     plt.close(fig)
     
 #Trendline checkboxes
