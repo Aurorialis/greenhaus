@@ -1,10 +1,10 @@
 [theme]
 base = "light"
-primaryColor = "#0f766e"
-backgroundColor = "#fafaf9"
-secondaryBackgroundColor = "f0f4f3"
-textColor = "#0f172a"
-linkColor = "#0f766E"
-borderColor = "#e2e8f0"
+primaryColor = "#15803D"             # rich forest green (buttons, checkboxes, focus)
+backgroundColor = "#F3F8F1"          # pale leaf-tinted page background
+secondaryBackgroundColor = "#DDEBD8" # inputs and cards: soft sage
+textColor = "#10261A"                # deep green-black
+linkColor = "#15803D"
+borderColor = "#B7D1B0"
 baseRadius = "large"
 font = "sans serif"

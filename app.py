@@ -16,11 +16,13 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container {padding:1rem 0.75rem 3rem 0.75rem;}
+    .block-container {padding:3.5rem 0.75rem 3rem 0.75rem;}
     h1 {font-size: 1.5rem !important; line-height: 1.2;}
     .stButton button, .stFormSubmitButton button {width: 100%; min-height: 3rem;}
     div[data-baseweb="select"] {min-height: 3rem;}
     h1 {letter-spacing: -0.02em; font-weight: 700;}
+    .title-banner {background: #7BC47F; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1rem;}
+    .title-banner h1 {margin: 0 !important; padding: 0 !important; color: #10261A;}
     </style>
     """,
     unsafe_allow_html=True
@@ -61,8 +63,11 @@ if not csv_files:
 
 end_year = 2026     #Hardcoded for now, should adapt to current year later
 
-#Page title and info
-st.title("Historical Climate Data by City")
+#Title because css styling is impossible without hecking the base level code apparently
+st.markdown(
+    '<div class="title-banner"><h1>Historical Climate Data by City</h1></div>',
+    unsafe_allow_html=True
+)
 
 #Select a city from availabe climate files
 city = st.selectbox(
@@ -106,7 +111,7 @@ with st.form("year_form"):
         index=None,
         placeholder="Select a year"
     )
-    confirmed = st.form_submit_button("Confirm")
+    confirmed = st.form_submit_button("Confirm", type="primary")
 
 #Checking input
 if confirmed:
@@ -141,7 +146,7 @@ def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
 
     #trend line
     if show_trend[column]:
-        ax.plot(df["date"], df[f"{column}_trend"], color="black", linewidth=1, label="Trend")
+        ax.plot(df["date"], df[f"{column}_trend"], color="black", linewidth=1, label="Trend")   #arf
 
     #0 line
     if zero_line:
