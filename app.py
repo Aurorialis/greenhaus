@@ -20,6 +20,7 @@ st.markdown(
     h1 {font-size: 1.5rem !important; line-height: 1.2;}
     .stButton button, .stFormSubmitButton button {width: 100%; min-height: 3rem;}
     div[data-baseweb="select"] {min-height: 3rem;}
+    h1 {letter-spacing: -0.02em; font-weight: 700;}
     </style>
     """,
     unsafe_allow_html=True
@@ -33,6 +34,20 @@ plt.rcParams.update({
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
     "legend.fontsize": 8,
+    #Matched to theme colors
+    "figure.facecolor": "#FAFAF9",
+    "axes.facecolor": "#FAFAF9",
+    "axes.edgecolor": "#CBD5E1",
+    "axes.labelcolor": "#475569",
+    "text.color": "#0F172A",
+    "xtick.color": "#64748B",
+    "ytick.color": "#64748B",
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "axes.axisbelow": True,
+    "grid.color": "#E2E8F0",
+    "grid.linewidth": 0.6,
 })
 
 #Climate data file path, and file list for selection
