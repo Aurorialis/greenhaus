@@ -12,6 +12,10 @@ st.set_page_config(
     initial_sidebar_state="collapsed"           #More room on page
 )
 
+logo_path = Path(__file__).parent / "logo.png"
+if logo_path.exists():
+    st.logo(str(logo_path), size="large")
+
 #CSS for mobile layout setup
 st.markdown(
     """
@@ -37,8 +41,6 @@ plt.rcParams.update({
     "ytick.labelsize": 8,
     "legend.fontsize": 8,
     #Matched to theme colors
-    "figure.facecolor": "#FAFAF9",
-    "axes.facecolor": "#FAFAF9",
     "axes.edgecolor": "#CBD5E1",
     "axes.labelcolor": "#475569",
     "text.color": "#0F172A",
@@ -140,9 +142,11 @@ st.success("Data found!")
 year_span = f"{df["date"].min():%Y} - {df["date"].max():%Y}"
 
 #Modular chart creation
-def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
+def create_chart(column, color, ylabel, title, zero_line=False):
     fig, ax = plt.subplots(figsize=(5,3.6))
     ax.plot(df["date"], df[column], color=color, linewidth=0.8, label="Yearly Average")
+    fig.patch.set_alpha(0.0)    #Transparent background for charts
+    ax.set_facecolor("none")
 
     #trend line
     if show_trend[column]:
@@ -162,7 +166,7 @@ def create_chart(column, color, ylabel, title, legend_loc, zero_line=False):
     ax.set_xlabel("Year")
     ax.set_ylabel(ylabel)
     ax.set_title(f"{title}\n{year_span}")
-    ax.legend(loc=legend_loc, bbox_to_anchor=(0.5,-0.22), ncol=2, frameon=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5,-0.18), ncol=2, frameon=False)
     fig.tight_layout(pad=1.5)
 
     #Make the final chart
@@ -174,12 +178,12 @@ show_trend = {}
 
 #Temperature chart
 show_trend["temperature"] = st.checkbox("Temperature Trend", True)
-create_chart("temperature", "tab:red", "Temperature (°C)", "Average Yearly Temperature", "upper right", zero_line=True)
+create_chart("temperature", "tab:red", "Temperature (°C)", "Average Yearly Temperature", zero_line=True)
 
 #Precipitation chart
 show_trend["precip"] = st.checkbox("Precipitation Trend", True)
-create_chart("precip", "tab:blue", "Precipitation (mm)", "Average Yearly Precipitation", "upper right", zero_line=True)
+create_chart("precip", "tab:blue", "Precipitation (mm)", "Average Yearly Precipitation", zero_line=True)
 
 #Solar Radiation chart
 show_trend["solar"] = st.checkbox("Solar Radiation Trend", True)
-create_chart("solar", "tab:orange", "Solar Radiation (MJ/m²)", "Average Incoming Solar Radiation", "upper right")
+create_chart("solar", "tab:orange", "Solar Radiation (MJ/m²)", "Average Incoming Solar Radiation")
