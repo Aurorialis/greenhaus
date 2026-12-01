@@ -109,7 +109,7 @@ last_year = int(data["date"].dt.year.max())
 with st.form("year_form"):
     year_select = st.selectbox(
         "Start Year",
-        options=list(range(first_year, last_year+1)),
+        options=list(range(first_year, last_year-9)),
         index=None,
         placeholder="Select a year"
     )
